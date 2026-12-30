@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F3E9D7">
+  <meta name="description" content="MISC. — a fast, funny odd-jobs arcade. Six random microgames, one endless shift.">
+  <title>MISC. — The Odd-Jobs Arcade</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317151F'/%3E%3Ctext x='32' y='46' font-family='Arial Black' font-size='38' text-anchor='middle' fill='%23FFF6E5'%3EM%3C/text%3E%3Ccircle cx='52' cy='44' r='5' fill='%23FF6B35'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-mode="title">
+
+  <!-- SVG icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-clip" viewBox="0 0 48 48">
+      <path d="M19 12v21a7.5 7.5 0 0 0 15 0V13a11 11 0 0 0-22 0v22.5a14.5 14.5 0 0 0 29 0V17" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-bubble" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="14" cy="14" r="8"/><circle cx="34" cy="14" r="8"/><circle cx="14" cy="34" r="8"/>
+        <path d="M34 27v14M27 34h14"/>
+      </g>
+      <circle cx="11.5" cy="11.5" r="2" fill="currentColor"/><circle cx="31.5" cy="11.5" r="2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-stamp" viewBox="0 0 48 48">
+      <path d="M19 6h10a7 7 0 0 1 7 7v5.5a5 5 0 0 1-2 4L29 26v5H19v-5l-5-3.5a5 5 0 0 1-2-4V13a7 7 0 0 1 7-7z" fill="currentColor"/>
+      <rect x="8" y="32" width="32" height="7" rx="2.5" fill="currentColor"/>
+      <path d="M9 43.5h30" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 48 48">
+      <path d="M7 9c4-2.5 8.5 2 11 6.5 1.5 2.5 1 4.5-.5 6.5l-2.5 2.5c2.5 4.5 5.5 7.5 10 10l2.5-2.5c2-1.5 4-2 6.5-.5 4.5 2.5 9 7 6.5 11-1.5 3-5.5 5-9.5 4C16.5 42.5 5.5 31.5 3 17 2 13 4 10.5 7 9z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-plant" viewBox="0 0 48 48">
+      <path d="M24 31V15" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M24 23c-2-7.5-8-10.5-15.5-9.5C9.8 21 16 25 24 23z" fill="currentColor"/>
+      <path d="M24 17.5c1-6.5 6-10.5 13.5-10.5 0 7.5-5.2 11.5-13.5 10.5z" fill="currentColor"/>
+      <path d="M12 30h24l-3.5 12.5h-17z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-memory" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="5" width="32" height="38" rx="7"/>
+        <rect x="14" y="12" width="8" height="8" rx="2" fill="currentColor"/>
+        <rect x="26" y="12" width="8" height="8" rx="2"/>
+        <path d="M14 29h8M26 29h8M14 36h14"/>
+      </g>
+    </symbol>
+    <symbol id="i-mug" viewBox="0 0 48 48">
+      <path d="M11 16h23v14a9 9 0 0 1-9 9h-5a9 9 0 0 1-9-9z" fill="currentColor"/>
+      <path d="M34 20h2.5a5.5 5.5 0 0 1 0 11H34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <path d="M17 10c-2-2 2-3.5 0-5.5M25 10c-2-2 2-3.5 0-5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 48 48">
+      <path d="M24 4.5l6 12.4 13.5 1.8-9.9 9.5 2.5 13.4L24 35.2 11.9 41.6l2.5-13.4-9.9-9.5L18 16.9z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-sound" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 19h7l10-8v26l-10-8H8z" fill="currentColor"/>
+        <path d="M31 17a10 10 0 0 1 0 14M36.5 11.5a18 18 0 0 1 0 25"/>
+      </g>
+    </symbol>
+    <symbol id="i-muted" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 19h7l10-8v26l-10-8H8z" fill="currentColor"/>
+        <path d="M31 19l10 10M41 19L31 29"/>
+      </g>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 48 48">
+      <rect x="12" y="9" width="9" height="30" rx="2.5" fill="currentColor"/>
+      <rect x="27" y="9" width="9" height="30" rx="2.5" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 48 48">
+      <path d="M12 12l24 24M36 12L12 36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <div class="bg-decor" aria-hidden="true">
+    <span class="deco deco-1"></span>
+    <span class="deco deco-2"></span>
+    <span class="deco deco-3"></span>
+    <span class="deco deco-4"></span>
+  </div>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="brand" aria-label="MISC. Odd Jobs Division">
+        <span class="brand-logo">MISC<span class="dot">.</span></span>
+        <span class="brand-tag">ODD JOBS<br>DIVISION</span>
+      </div>
+
+      <div class="hud" id="hud" aria-label="Game status">
+        <div class="hud-pill hud-lives" id="hudLives" aria-label="Coffee cups remaining"></div>
+        <div class="hud-pill hud-score"><span class="hud-label">SCORE</span><strong id="hudScore">0</strong></div>
+        <div class="hud-pill hud-best"><span class="hud-label">BEST</span><strong id="hudBest">0</strong></div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause (P)" hidden>
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pause"/></svg>
+        </button>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound (M)">
+          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use id="soundIcon" href="#i-sound"/></svg>
+        </button>
+        <button class="icon-btn icon-btn-text" id="helpBtn" type="button" aria-label="How to play" title="How to play">?</button>
+      </div>
+    </header>
+
+    <main class="stage-shell">
+      <div class="stage-frame">
+        <div class="stage" id="stage">
+          <canvas id="gameCanvas" aria-label="Microgame play area"></canvas>
+
+          <!-- In-game HUD -->
+          <div class="play-layer" id="playLayer" aria-hidden="true">
+            <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+            <div class="play-hud">
+              <div class="job-chip"><span id="hudJobNo">JOB 01</span><span class="job-dot"></span><span id="hudJobTitle">CLIP CATCH</span></div>
+              <div class="objective-chip" id="objectiveChip">0/4</div>
+            </div>
+          </div>
+
+          <!-- Title screen -->
+          <section class="screen title-screen" id="titleScreen" aria-labelledby="heroTitle">
+            <div class="title-copy">
+              <div class="eyebrow"><span class="pulse-dot"></span> NOW HIRING · PROFESSIONAL GENERALIST</div>
+              <h1 class="hero-title" id="heroTitle">
+                <span class="hero-line"><span class="marker">EVERYTHING.</span></span>
+                <span class="hero-line">ALL AT ONCE.</span>
+              </h1>
+              <p class="lede">Six odd jobs. One endless shift. Welcome to Misc. Corp, where the work is random, the clock is ruthless, and the coffee is always lukewarm.</p>
+              <div class="title-cta">
+                <button class="btn btn-primary btn-lg" id="startBtn" type="button" aria-label="Start Game">Start Game <span class="btn-arrow">→</span></button>
+                <button class="btn btn-ghost" id="titleHelpBtn" type="button">How to Play</button>
+              </div>
+              <div class="title-best">PERSONAL BEST <strong id="titleBest">—</strong></div>
+            </div>
+
+            <div class="title-art" aria-hidden="true">
+              <svg viewBox="0 0 560 500" class="hero-svg" role="img">
+                <defs>
+                  <pattern id="dotsArt" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2.4" fill="#17151F"/></pattern>
+                </defs>
+                <!-- backdrop -->
+                <circle cx="300" cy="255" r="220" fill="#FFD23F" stroke="#17151F" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round"/>
+                <circle cx="290" cy="255" r="178" fill="none" stroke="#17151F" stroke-width="3" stroke-dasharray="10 12" opacity=".25"/>
+                <!-- pink smiley badge -->
+                <g transform="translate(462 96) rotate(9)">
+                  <circle r="52" fill="#17151F"/>
+                  <circle cx="-4" cy="-4" r="52" fill="#FF8FAB" stroke="#17151F" stroke-width="5"/>
+                  <circle cx="-22" cy="-10" r="6" fill="#17151F"/><circle cx="10" cy="-10" r="6" fill="#17151F"/>
+                  <path d="M-25 8c8 20 34 22 44 0" fill="none" stroke="#17151F" stroke-width="6" stroke-linecap="round"/>
+                  <text x="0" y="44" text-anchor="middle" font-family="'DM Mono', monospace" font-weight="500" font-size="11" fill="#17151F">HI, BOSS!</text>
+                </g>
+                <!-- roster clipboard -->
+                <g transform="rotate(3 290 250)">
+                  <rect x="139" y="60" width="330" height="422" rx="26" fill="#17151F"/>
+                  <rect x="126" y="48" width="330" height="422" rx="26" fill="#2F5BFF" stroke="#17151F" stroke-width="5"/>
+                  <rect x="126" y="48" width="330" height="422" rx="26" fill="none" stroke="#17151F" stroke-width="5"/>
+                  <rect x="152" y="86" width="278" height="356" rx="12" fill="#FFF6E5" stroke="#17151F" stroke-width="4"/>
+                  <!-- clip -->
+                  <rect x="252" y="34" width="78" height="40" rx="12" fill="#FFD23F" stroke="#17151F" stroke-width="4.5"/>
+                  <circle cx="291" cy="49" r="7" fill="#17151F"/><rect x="274" y="58" width="34" height="6" rx="3" fill="#17151F"/>
+                  <!-- roster header -->
+                  <text x="172" y="121" font-family="'DM Mono', monospace" font-weight="500" font-size="11.5" letter-spacing="1.2" fill="#FF6B35">MISC. CORP · DEPT. 00</text>
+                  <text x="172" y="157" font-family="'Bungee', sans-serif" font-size="30" fill="#17151F">ODD JOBS</text>
+                  <text x="390" y="157" text-anchor="end" font-family="'DM Mono', monospace" font-weight="500" font-size="12" fill="#17151F">VOL. 6</text>
+                  <path d="M172 174h238" stroke="#17151F" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+                  <!-- rows -->
+                  <g font-family="'Bungee', sans-serif" font-size="16.5" fill="#17151F">
+                    <circle cx="186" cy="200" r="12" fill="#FFD23F" stroke="#17151F" stroke-width="3.5"/><text x="210" y="206">CLIP CATCH</text>
+                    <text x="408" y="206" text-anchor="end" font-family="'DM Mono', monospace" font-size="11" fill="#8B8378">01</text>
+                    <circle cx="186" cy="241" r="12" fill="#FF6B35" stroke="#17151F" stroke-width="3.5"/><text x="210" y="247">BUBBLE WRAP</text>
+                    <text x="408" y="247" text-anchor="end" font-family="'DM Mono', monospace" font-size="11" fill="#8B8378">02</text>
+                    <circle cx="186" cy="282" r="12" fill="#2F5BFF" stroke="#17151F" stroke-width="3.5"/><text x="210" y="288">PERFECT STAMP</text>
+                    <text x="408" y="288" text-anchor="end" font-family="'DM Mono', monospace" font-size="11" fill="#8B8378">03</text>
+                    <circle cx="186" cy="323" r="12" fill="#B7A6FF" stroke="#17151F" stroke-width="3.5"/><text x="210" y="329">PHONE FRENZY</text>
+                    <text x="408" y="329" text-anchor="end" font-family="'DM Mono', monospace" font-size="11" fill="#8B8378">04</text>
+                    <circle cx="186" cy="364" r="12" fill="#B9F24B" stroke="#17151F" stroke-width="3.5"/><text x="210" y="370">PLANT PATROL</text>
+                    <text x="408" y="370" text-anchor="end" font-family="'DM Mono', monospace" font-size="11" fill="#8B8378">05</text>
+                    <circle cx="186" cy="405" r="12" fill="#FF8FAB" stroke="#17151F" stroke-width="3.5"/><text x="210" y="411">MEMORY FAX</text>
+                    <text x="408" y="411" text-anchor="end" font-family="'DM Mono', monospace" font-size="11" fill="#8B8378">06</text>
+                  </g>
+                  <path d="M172 426h238" stroke="#17151F" stroke-width="2" opacity=".2"/>
+                </g>
+                <!-- paperclip -->
+                <g transform="translate(462 56) rotate(24)">
+                  <path d="M-8 24V-22a10 10 0 0 1 20 0V26a15 15 0 0 1-30 0V-18" fill="none" stroke="#17151F" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M-8 24V-22a10 10 0 0 1 20 0V26a15 15 0 0 1-30 0V-18" fill="none" stroke="#FFD23F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <!-- brew crew mug sticker -->
+                <g transform="translate(86 392) rotate(-9)">
+                  <circle r="76" fill="#17151F"/>
+                  <circle cx="-4" cy="-4" r="76" fill="#FFD23F" stroke="#17151F" stroke-width="5"/>
+                  <circle r="64" fill="none" stroke="#17151F" stroke-width="2.5" stroke-dasharray="3 8" stroke-linecap="round"/>
+                  <!-- steam -->
+                  <path d="M-16 -24c-6-8 6-11 0-20M8 -22c-6-8 6-11 0-20" fill="none" stroke="#17151F" stroke-width="4.5" stroke-linecap="round"/>
+                  <!-- mug -->
+                  <path d="M40 -4a19 19 0 0 1 0 30" fill="none" stroke="#17151F" stroke-width="13" stroke-linecap="round"/>
+                  <path d="M40 -4a19 19 0 0 1 0 30" fill="none" stroke="#FFF6E5" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M-34 -12h68v34a20 20 0 0 1-20 20h-28a20 20 0 0 1-20-20z" fill="#FFF6E5" stroke="#17151F" stroke-width="5.5" stroke-linejoin="round"/>
+                  <path d="M-34 20h68" stroke="#FF6B35" stroke-width="10"/>
+                  <path d="M-34 -12h68v34a20 20 0 0 1-20 20h-28a20 20 0 0 1-20-20z" fill="none" stroke="#17151F" stroke-width="5.5" stroke-linejoin="round"/>
+                  <circle cx="-13" cy="10" r="4.5" fill="#17151F"/><circle cx="11" cy="10" r="4.5" fill="#17151F"/>
+                  <path d="M-10 20c5 7 15 7 20 0" fill="none" stroke="#17151F" stroke-width="4.5" stroke-linecap="round"/>
+                  <text x="-2" y="62" text-anchor="middle" font-family="'Bungee', sans-serif" font-size="12" fill="#17151F">BREW CREW</text>
+                </g>
+                <!-- hired stamp -->
+                <g transform="translate(424 424) rotate(-11)">
+                  <rect x="-84" y="-31" width="168" height="62" rx="10" fill="#FFF6E5" opacity=".85"/>
+                  <rect x="-84" y="-31" width="168" height="62" rx="10" fill="none" stroke="#E5322D" stroke-width="5"/>
+                  <rect x="-76" y="-23" width="152" height="46" rx="5" fill="none" stroke="#E5322D" stroke-width="2.5"/>
+                  <text x="0" y="4" text-anchor="middle" font-family="'Bungee', sans-serif" font-size="28" fill="#E5322D" letter-spacing="1">HIRED!</text>
+                  <text x="0" y="19" text-anchor="middle" font-family="'DM Mono', monospace" font-weight="500" font-size="8.5" fill="#E5322D" letter-spacing="1.4">MISC. CORP · HR</text>
+                </g>
+                <!-- sparkles -->
+                <g fill="#17151F">
+                  <path d="M62 146l7 17 17 7-17 7-7 17-7-17-17-7 17-7z"/>
+                  <path d="M506 252l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#FFF6E5"/>
+                </g>
+                <g transform="translate(54 262)"><rect x="-22" y="-20" width="46" height="30" rx="6" fill="#B9F24B" stroke="#17151F" stroke-width="4" transform="rotate(-12)"/><text x="2" y="-1" text-anchor="middle" font-family="'DM Mono', monospace" font-weight="500" font-size="10" fill="#17151F" transform="rotate(-12)">NO EXP.*</text></g>
+              </svg>
+            </div>
+          </section>
+
+          <!-- Intro card -->
+          <div class="intro-veil" id="introVeil" hidden></div>
+          <section class="intro-card" id="introCard" aria-live="polite" hidden>
+            <div class="intro-top">
+              <span class="intro-kicker" id="introKicker">JOB 01</span>
+              <span class="intro-new" id="introNew">NEW JOB</span>
+            </div>
+            <div class="intro-icon" id="introIcon"></div>
+            <h2 class="intro-title" id="introTitle">CLIP CATCH</h2>
+            <p class="intro-prompt" id="introPrompt">Catch the paperclips in your mug!</p>
+            <div class="intro-how"><span class="intro-how-label">HOW</span><span id="introHow">Move mouse / drag finger / ← →</span></div>
+            <div class="intro-progress"><i id="introProgressFill"></i></div>
+            <div class="intro-skip">TAP OR PRESS SPACE TO START</div>
+          </section>
+
+          <!-- Result flash -->
+          <div class="result-flash" id="resultFlash" aria-live="assertive" hidden>
+            <div class="result-badge" id="resultBadge">
+              <span id="resultTitle">HIRED!</span>
+              <small id="resultSub">+140 PTS</small>
+            </div>
+            <div class="result-note" id="resultNote"></div>
+            <div class="confetti" id="confetti" aria-hidden="true"></div>
+          </div>
+
+          <!-- Pause -->
+          <section class="screen pause-screen" id="pauseScreen" aria-labelledby="pauseTitle" hidden>
+            <div class="pause-card">
+              <span class="section-tag">MANDATORY BREAK</span>
+              <h2 id="pauseTitle">PAUSED.</h2>
+              <p>The clock is stopped. The paperwork is not going anywhere.</p>
+              <div class="pause-actions">
+                <button class="btn btn-primary" id="resumeBtn" type="button">Resume Shift <span class="btn-arrow">→</span></button>
+                <button class="btn btn-ghost" id="quitBtn" type="button">Quit to Menu</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Game over -->
+          <section class="screen gameover-screen" id="gameOverScreen" aria-labelledby="goTitle" hidden>
+            <div class="go-copy">
+              <span class="section-tag">SHIFT TERMINATED</span>
+              <h2 class="go-title" id="goTitle">CLOCKED OUT.</h2>
+              <p class="go-blurb" id="goBlurb">Not bad for a temp.</p>
+              <div class="go-rank"><span>FINAL RANK</span><strong id="goRank">Unpaid Intern</strong></div>
+              <div class="go-actions">
+                <button class="btn btn-primary btn-lg" id="againBtn" type="button">Clock Back In <span class="btn-arrow">→</span></button>
+                <button class="btn btn-ghost" id="menuBtn" type="button">Main Menu</button>
+              </div>
+            </div>
+            <div class="ticket-wrap">
+              <div class="ticket" id="goTicket">
+                <div class="ticket-head"><span>MISC. CORP</span><span>SHIFT REPORT</span></div>
+                <div class="ticket-rule"></div>
+                <div class="ticket-score"><span>FINAL SCORE</span><strong id="goScore">0</strong></div>
+                <div class="ticket-grid">
+                  <div><span>JOBS DONE</span><strong id="goJobs">0</strong></div>
+                  <div><span>BEST STREAK</span><strong id="goStreak">0</strong></div>
+                  <div><span>BEST SHIFT</span><strong id="goBest">0</strong></div>
+                  <div><span>CUPS LEFT</span><strong id="goCups">0</strong></div>
+                </div>
+                <div class="ticket-rule"></div>
+                <div class="ticket-foot"><span id="goTicketNo">NO. 0000</span><span>THANK YOU FOR YOUR SERVICE</span></div>
+                <div class="ticket-barcode" aria-hidden="true"></div>
+                <div class="ticket-stamp" id="newBestStamp" hidden>NEW<br>RECORD!</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bottombar">
+      <span class="footer-tip"><span class="footer-keys"><kbd>P</kbd> pause <span class="footer-sep">/</span> <kbd>M</kbd> mute <span class="footer-sep">/</span> </span>instructions are on every job card</span>
+      <span class="footer-brand">MISC. CORP · NO EXPERIENCE REQUIRED*</span>
+    </footer>
+  </div>
+
+  <!-- Help modal -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="modal-close" id="helpCloseX" type="button" aria-label="Close how to play">
+        <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <span class="section-tag">EMPLOYEE HANDBOOK · PAGE 1</span>
+      <h2 id="helpTitle">HOW TO TEMP.</h2>
+      <p class="help-lead">Every job starts with a card telling you what to do. Finish it before the timer runs out to keep your streak alive. Miss it and you lose one coffee cup. Lose all three and you're clocked out.</p>
+      <div class="help-steps">
+        <div><strong>1</strong><span><b>Read the card.</b> Each job gives you a one-line instruction. Tap or press Space to skip it.</span></div>
+        <div><strong>2</strong><span><b>Do the job.</b> Mouse, keyboard, and touch all work. Follow the green zone, the ringing phone, or the falling clips.</span></div>
+        <div><strong>3</strong><span><b>Beat the clock.</b> Jobs get faster the longer you last. Chain wins for streak bonuses and promotions.</span></div>
+      </div>
+      <div class="help-roster" id="helpRoster"></div>
+      <div class="help-foot">
+        <span><kbd>P</kbd> pause · <kbd>M</kbd> mute · <kbd>Space</kbd> stamp + water</span>
+        <button class="btn btn-primary" id="helpCloseBtn" type="button">Got it <span class="btn-arrow">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

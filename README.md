@@ -1,4 +1,38 @@
-# Miscgame
+# MISC. — The Odd-Jobs Arcade
+
+A fast, funny, browser-based microgame arcade. You are the newest temp at Misc. Corp, where every shift is a random stream of six odd jobs. Finish each job before the clock runs out to build your streak, earn promotions, and chase a new personal best. Miss three and you're clocked out.
+
+No build step, no dependencies — plain HTML, CSS, Canvas 2D, and WebAudio.
+
+## Play
+
+```bash
+./start.sh          # serves on http://localhost:3000 (override with PORT)
+```
+
+Open the page and hit **Start Game**. Each job card tells you what to do. Mouse, keyboard, and touch all work.
+
+| Job | How to clear it |
+| --- | --- |
+| **Clip Catch** | Move the mug (mouse, drag, or ← →) to catch falling paperclips. |
+| **Bubble Wrap** | Pop every bubble on the sheet before time runs out. |
+| **Perfect Stamp** | Stamp (click/tap/Space) only while the marker is inside the green zone. |
+| **Phone Frenzy** | Answer every ringing phone; ignore the quiet ones. |
+| **Plant Patrol** | Hold to water the plant, then release while the gauge is inside the green band. |
+| **Memory Fax** | Watch the flashing icons, then tap or press 1–4 to repeat the order. |
+
+Other controls: **P / Esc** pause, **M** mute, **H** how-to-play from the title screen. Your best score and mute preference are saved in `localStorage`.
+
+## Project layout
+
+- `index.html` — screens, HUD, help modal, and inline SVG icon sprite
+- `styles.css` — full responsive arcade cabinet styling
+- `js/main.js` — game loop, round flow, scoring, persistence, input
+- `js/games-a.js` / `js/games-b.js` — the six microgames
+- `js/draw.js` — shared Canvas drawing helpers and particles
+- `js/audio.js` — synthesized WebAudio sound effects
+- `assets/fonts/` — locally bundled Bungee, Space Grotesk, and DM Mono
+- `capture.sh` — captures fresh desktop and mobile screenshots via Playwright
 
 <!-- omgithub:readme:start -->
 ## 🚀 Build, play, and remix with OMGithub
