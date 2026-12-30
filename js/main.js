@@ -22,7 +22,15 @@ const el = {
   goTicketNo: $('#goTicketNo'), newBestStamp: $('#newBestStamp'),
   hud: $('#hud'), hudLives: $('#hudLives'), hudScore: $('#hudScore'), hudBest: $('#hudBest'),
   pauseBtn: $('#pauseBtn'), soundBtn: $('#soundBtn'), soundIcon: $('#soundIcon'), helpBtn: $('#helpBtn'),
-  helpModal: $('#helpModal'), helpRoster: $('#helpRoster'), helpCloseX: $('#helpCloseX'), helpCloseBtn: $('#helpCloseBtn')
+  helpModal: $('#helpModal'), helpRoster: $('#helpRoster'), helpCloseX: $('#helpCloseX'), helpCloseBtn: $('#helpCloseBtn'),
+  battleBtn: $('#battleBtn'), battleScreen: $('#battleScreen'),
+  battleTitle: $('#battleTitle'), battleSub: $('#battleSub'), battleIcon: $('#battleIcon'),
+  battleJob: $('#battleJob'), battleJobNo: $('#battleJobNo'), battleJobName: $('#battleJobName'),
+  battleCompare: $('#battleCompare'), battleRow1: $('#battleRow1'), battleRow2: $('#battleRow2'),
+  battleScore1: $('#battleScore1'), battleScore2: $('#battleScore2'),
+  battleMark1: $('#battleMark1'), battleMark2: $('#battleMark2'),
+  battleActionBtn: $('#battleActionBtn'), battleQuitBtn: $('#battleQuitBtn'), battleRules: $('#battleRules'),
+  battlePips1: $('#battlePips1'), battlePips2: $('#battlePips2'), bhPips1: $('#bhPips1'), bhPips2: $('#bhPips2')
 };
 
 const RANKS = [
@@ -66,6 +74,13 @@ const state = {
   best: Math.max(0, parseInt(load('misc.best') || '0', 10) || 0),
   muted, seen: new Set(), bag: [], lastId: null, roundNo: 0, roundPts: 0
 };
+
+const battle = {
+  active: false, links: [0, 0], target: 3, clash: 0, roundNo: 0,
+  order: [0, 1], step: 0, results: [null, null], meta: null, difficulty: 0.12,
+  bag: [], lastId: null, current: null, winner: null, screenKind: 'matchup'
+};
+let forceBattleNext = null;
 
 let current = null, currentMeta = null;
 let stageW = 1, stageH = 1, dpr = 1;
@@ -205,10 +220,217 @@ function nextGameMeta() {
   return meta;
 }
 
+/* ---------- link battle (2 players, pass and play) ---------- */
+function nextBattleMeta() {
+  if (forceBattleNext) {
+    const meta = GAMES.find((g) => g.id === forceBattleNext) || GAMES[0];
+    forceBattleNext = null;
+    battle.lastId = meta.id;
+    return meta;
+  }
+  if (!battle.bag.length) {
+    battle.bag = shuffle(GAMES);
+    if (battle.bag.length > 1 && battle.bag[0].id === battle.lastId) {
+      const j = battle.bag.findIndex((g) => g.id !== battle.lastId);
+      [battle.bag[0], battle.bag[j]] = [battle.bag[j], battle.bag[0]];
+    }
+  }
+  const meta = battle.bag.shift();
+  battle.lastId = meta.id;
+  return meta;
+}
+
+function pipsHtml(count) {
+  let html = '';
+  for (let i = 0; i < battle.target; i++) {
+    html += `<span class="link-pip${i < count ? ' filled' : ''}" aria-hidden="true">${iconSvg('link')}</span>`;
+  }
+  return html;
+}
+
+function updateBattlePips() {
+  const [a, b] = battle.links;
+  el.battlePips1.innerHTML = pipsHtml(a);
+  el.battlePips2.innerHTML = pipsHtml(b);
+  el.battlePips1.setAttribute('aria-label', `Player 1: ${a} of ${battle.target} links`);
+  el.battlePips2.setAttribute('aria-label', `Player 2: ${b} of ${battle.target} links`);
+  el.bhPips1.innerHTML = pipsHtml(a);
+  el.bhPips2.innerHTML = pipsHtml(b);
+}
+
+function prepareBattleClash() {
+  battle.meta = nextBattleMeta();
+  battle.results = [null, null];
+  battle.step = 0;
+  battle.order = (battle.clash % 2 === 0) ? [0, 1] : [1, 0];
+  battle.difficulty = Math.min(0.6, 0.1 + battle.clash * 0.1);
+  battle.roundNo++;
+}
+
+function startBattle() {
+  sound.ensure(); sound.ui();
+  closeHelp(true);
+  resizeCanvas();
+  battle.active = true;
+  battle.links = [0, 0];
+  battle.clash = 0;
+  battle.winner = null;
+  battle.bag = [];
+  battle.lastId = null;
+  battle.roundNo = 0;
+  battle.current = null;
+  battle.results = [null, null];
+  battle.step = 0;
+  state.paused = false;
+  state.phase = 'battle';
+  state.seen = new Set();
+  state.attempts = 0;
+  state.score = 0; state.lives = 3; state.jobsDone = 0; state.streak = 0; state.bestStreak = 0;
+  el.title.hidden = true; el.gameOver.hidden = true; el.pauseScreen.hidden = true; el.helpModal.hidden = true;
+  el.introVeil.hidden = true; el.introCard.hidden = true; el.resultFlash.hidden = true;
+  el.playLayer.classList.remove('visible'); el.playLayer.hidden = true;
+  el.pauseBtn.hidden = true;
+  document.body.dataset.mode = 'battle';
+  prepareBattleClash();
+  sound.start();
+  showBattleScreen('matchup');
+}
+
+function showBattleScreen(kind) {
+  battle.screenKind = kind;
+  state.phase = 'battle';
+  state.paused = false;
+  current = null; currentMeta = null; battle.current = null;
+  el.title.hidden = true; el.gameOver.hidden = true; el.pauseScreen.hidden = true;
+  el.introVeil.hidden = true; el.introCard.hidden = true; el.resultFlash.hidden = true;
+  el.playLayer.classList.remove('visible'); el.playLayer.hidden = true;
+  el.timerFill.classList.remove('low'); el.objectiveChip.classList.remove('alert');
+  el.pauseBtn.hidden = true;
+  el.battleScreen.hidden = false;
+  document.body.dataset.mode = 'battle';
+  canvas.style.cursor = 'default';
+  updateBattlePips();
+
+  const meta = battle.meta;
+  el.battleJob.hidden = false;
+  el.battleCompare.hidden = true;
+  el.battleRules.hidden = true;
+  el.battleRow1.classList.remove('win', 'lose');
+  el.battleRow2.classList.remove('win', 'lose');
+  el.battleMark1.textContent = '';
+  el.battleMark2.textContent = '';
+  el.battleIcon.style.setProperty('--accent', meta?.accent || 'var(--lilac)');
+  el.battleIcon.innerHTML = iconSvg(meta?.icon || 'link');
+  el.battleJobNo.textContent = `CLASH ${pad2(battle.clash + 1)}`;
+  el.battleJobName.textContent = meta?.name || '';
+  el.battleQuitBtn.textContent = 'Main Menu';
+
+  const showCompare = (winner = -1) => {
+    el.battleCompare.hidden = false;
+    el.battleScore1.textContent = battle.results[0] ? String(battle.results[0].pts) : '—';
+    el.battleScore2.textContent = battle.results[1] ? String(battle.results[1].pts) : '—';
+    el.battleRow1.classList.toggle('win', winner === 0);
+    el.battleRow1.classList.toggle('lose', winner === 1);
+    el.battleRow2.classList.toggle('win', winner === 1);
+    el.battleRow2.classList.toggle('lose', winner === 0);
+    el.battleMark1.textContent = winner === 0 ? 'WIN' : '';
+    el.battleMark2.textContent = winner === 1 ? 'WIN' : '';
+  };
+
+  if (kind === 'matchup') {
+    const first = battle.order[0];
+    el.battleTitle.textContent = 'LINK BATTLE';
+    el.battleSub.textContent = 'Two players, one device. Take on the same odd job back-to-back — outscore your rival to claim a link.';
+    el.battleRules.hidden = false;
+    el.battleActionBtn.innerHTML = `Player ${first + 1} Ready <span class="btn-arrow">→</span>`;
+  } else if (kind === 'handoff2') {
+    const first = battle.order[0], second = battle.order[1];
+    const r = battle.results[first];
+    el.battleTitle.textContent = `PLAYER ${second + 1}, YOU'RE UP!`;
+    el.battleSub.textContent = r?.success
+      ? `Player ${first + 1} scored ${r.pts} pts. Beat that to steal the link.`
+      : `Player ${first + 1} missed! Clear the job to steal the link.`;
+    showCompare();
+    el.battleActionBtn.innerHTML = `Player ${second + 1} Ready <span class="btn-arrow">→</span>`;
+  } else if (kind === 'clash') {
+    const w = battle.winner;
+    el.battleTitle.textContent = `PLAYER ${w + 1} TAKES THE LINK!`;
+    el.battleSub.textContent = `Link ${battle.links[w]} of ${battle.target} claimed. ${battle.links[w]}–${battle.links[1 - w]} with ${battle.target - battle.links[w]} to go!`;
+    showCompare(w);
+    el.battleActionBtn.innerHTML = 'Next Clash <span class="btn-arrow">→</span>';
+  } else if (kind === 'tie') {
+    const bothScored = battle.results[0]?.success && battle.results[1]?.success;
+    el.battleTitle.textContent = bothScored ? 'DEAD EVEN!' : 'BOTH MISSED!';
+    el.battleSub.textContent = 'No link awarded — run it back!';
+    showCompare();
+    el.battleActionBtn.innerHTML = 'Run It Back <span class="btn-arrow">↻</span>';
+  } else if (kind === 'match') {
+    const w = battle.winner;
+    el.battleTitle.textContent = `PLAYER ${w + 1} WINS!`;
+    el.battleSub.textContent = `${battle.links[w]} links to ${battle.links[1 - w]}. Player ${2 - w} owes the winner a coffee.`;
+    el.battleJob.hidden = true;
+    el.battleIcon.innerHTML = iconSvg('link');
+    el.battleIcon.style.setProperty('--accent', w === 0 ? 'var(--yellow)' : 'var(--pink)');
+    el.battleActionBtn.innerHTML = 'Rematch <span class="btn-arrow">↻</span>';
+    sound.promote();
+  }
+  requestAnimationFrame(() => el.battleActionBtn.focus({ preventScroll: true }));
+}
+
+function handleBattleAction() {
+  sound.ensure(); sound.ui();
+  const kind = battle.screenKind;
+  if (kind === 'matchup') {
+    startBattleTurn();
+  } else if (kind === 'handoff2') {
+    startBattleTurn();
+  } else if (kind === 'clash') {
+    battle.clash++;
+    prepareBattleClash();
+    startBattleTurn();
+  } else if (kind === 'tie') {
+    battle.order = [battle.order[1], battle.order[0]];
+    battle.results = [null, null];
+    battle.step = 0;
+    battle.roundNo++;
+    startBattleTurn();
+  } else if (kind === 'match') {
+    startBattle();
+  }
+}
+
+function startBattleTurn() {
+  const player = battle.order[battle.step];
+  battle.current = { player };
+  el.battleScreen.hidden = true;
+  startRound({ battle: true, player });
+}
+
+function evaluateBattleClash() {
+  const a = battle.results[0], b = battle.results[1];
+  let w = -1;
+  if (a && b) {
+    if (a.success !== b.success) w = a.success ? 0 : 1;
+    else if (a.success && a.pts !== b.pts) w = a.pts > b.pts ? 0 : 1;
+  }
+  battle.winner = w;
+  if (w < 0) {
+    showBattleScreen('tie');
+    return;
+  }
+  battle.links[w]++;
+  updateBattlePips();
+  if (battle.links[w] >= battle.target) showBattleScreen('match');
+  else showBattleScreen('clash');
+}
+
 function startRun() {
   sound.ensure(); sound.ui();
   closeHelp(true);
   resizeCanvas();
+  battle.active = false;
+  battle.current = null;
+  el.battleScreen.hidden = true;
   state.phase = 'intro';
   state.paused = false;
   state.score = 0; state.lives = 3; state.jobsDone = 0; state.attempts = 0;
@@ -223,13 +445,31 @@ function startRun() {
   startRound();
 }
 
-function startRound() {
+function startRound(battleOpts = null) {
   state.paused = false; el.pauseScreen.hidden = true;
-  const meta = nextGameMeta();
+  const isBattle = !!(battleOpts && battleOpts.battle);
+  const meta = isBattle ? battle.meta : nextGameMeta();
   currentMeta = meta;
-  state.roundNo = state.attempts + 1;
-  const d = Math.min(1, state.attempts / 14);
-  state.attempts++;
+  let d, isNew, kicker, badge;
+  if (isBattle) {
+    const player = battleOpts.player;
+    d = battle.difficulty;
+    state.roundNo = battle.clash + 1;
+    isNew = true;
+    kicker = `P${player + 1} · CLASH ${pad2(state.roundNo)}`;
+    badge = `PLAYER ${player + 1}`;
+    battle.current = { player };
+    battle.roundNo++;
+  } else {
+    state.roundNo = state.attempts + 1;
+    d = Math.min(1, state.attempts / 14);
+    state.attempts++;
+    isNew = !state.seen.has(meta.id);
+    state.seen.add(meta.id);
+    kicker = `JOB ${pad2(state.roundNo)}`;
+    badge = isNew ? 'NEW JOB' : 'CLOCKED IN';
+    battle.current = null;
+  }
   playDuration = BASE_TIMES[meta.id] * (1 - 0.22 * d);
   playRemaining = playDuration;
   roundResolved = false;
@@ -239,20 +479,19 @@ function startRound() {
     finish: (success, reason) => finishRound(success, reason)
   });
   current.start();
-  el.hudJobNo.textContent = `JOB ${pad2(state.roundNo)}`;
+  el.hudJobNo.textContent = isBattle ? `PLAYER ${battleOpts.player + 1}` : `JOB ${pad2(state.roundNo)}`;
   el.hudJobTitle.textContent = meta.name;
   el.objectiveChip.textContent = current.getProgressLabel?.() || '';
   el.objectiveChip.classList.remove('alert');
   el.timerFill.style.transform = 'scaleX(1)';
   el.timerFill.classList.remove('low');
 
-  const isNew = !state.seen.has(meta.id);
-  state.seen.add(meta.id);
-  introDuration = isNew ? Math.max(1.85, 2.15 - 0.2 * d) : Math.max(1.1, 1.62 - 0.38 * d);
+  introDuration = isBattle ? 1.85 : (isNew ? Math.max(1.85, 2.15 - 0.2 * d) : Math.max(1.1, 1.62 - 0.38 * d));
   introElapsed = 0;
 
   state.phase = 'intro';
-  document.body.dataset.mode = 'play';
+  document.body.dataset.mode = isBattle ? 'battle' : 'play';
+  el.battleScreen.hidden = true;
   el.pauseBtn.hidden = false;
   el.title.hidden = true; el.gameOver.hidden = true; el.resultFlash.hidden = true;
   el.playLayer.classList.remove('visible');
@@ -261,9 +500,11 @@ function startRound() {
   el.introCard.hidden = false;
   el.introCard.classList.remove('leaving');
   el.introCard.style.setProperty('--accent', meta.accent);
-  el.introKicker.textContent = `JOB ${pad2(state.roundNo)}`;
-  el.introNew.textContent = isNew ? 'NEW JOB' : 'CLOCKED IN';
-  el.introNew.classList.toggle('seen', !isNew);
+  el.introKicker.textContent = kicker;
+  el.introNew.textContent = badge;
+  el.introNew.classList.toggle('seen', !isNew && !isBattle);
+  el.introNew.classList.toggle('p1', isBattle && battleOpts.player === 0);
+  el.introNew.classList.toggle('p2', isBattle && battleOpts.player === 1);
   el.introIcon.innerHTML = iconSvg(meta.icon);
   el.introTitle.textContent = meta.name;
   el.introPrompt.textContent = meta.prompt;
@@ -274,7 +515,7 @@ function startRound() {
   // restart the card pop animation
   el.introCard.style.animation = 'none'; void el.introCard.offsetWidth; el.introCard.style.animation = '';
   canvas.style.cursor = 'default';
-  renderHud(false);
+  if (!isBattle) renderHud(false);
   sound.intro();
 }
 
@@ -330,24 +571,26 @@ function addConfetti() {
   }
 }
 
-function showResult(success, pts, reason, promoted, prevStreak) {
+function showResult(success, pts, reason, promoted, prevStreak, battlePlayer = null) {
+  const inBattle = battlePlayer !== null;
   el.resultFlash.hidden = true;
   void el.resultFlash.offsetWidth;
   el.resultFlash.hidden = false;
   el.resultFlash.classList.toggle('fail', !success);
   if (success) {
-    el.resultTitle.textContent = promoted ? 'PROMOTED!' : (state.streak >= 3 ? 'ON FIRE!' : 'HIRED!');
+    el.resultTitle.textContent = inBattle ? (battlePlayer === 0 ? 'P1 SCORES!' : 'P2 SCORES!') : (promoted ? 'PROMOTED!' : (state.streak >= 3 ? 'ON FIRE!' : 'HIRED!'));
     el.resultSub.textContent = `+${format(pts)} PTS`;
     let note = '';
-    if (promoted) note = `PROMOTED TO <em>${promoted.name}</em>`;
+    if (inBattle) note = battle.step === 1 ? 'Clash complete — counting links...' : 'Pass the link — rival up next!';
+    else if (promoted) note = `PROMOTED TO <em>${promoted.name}</em>`;
     else if (state.streak >= 3) note = `${state.streak} IN A ROW! <em>+50 streak bonus</em>`;
     else if (state.streak === 2) note = '2 in a row — keep it rolling!';
     else note = WIN_NOTES[Math.floor(Math.random() * WIN_NOTES.length)];
     el.resultNote.innerHTML = note;
     addConfetti();
   } else {
-    el.resultTitle.textContent = 'WRITE-UP';
-    el.resultSub.textContent = '−1 COFFEE';
+    el.resultTitle.textContent = inBattle ? (battlePlayer === 0 ? 'P1 MISSED!' : 'P2 MISSED!') : 'WRITE-UP';
+    el.resultSub.textContent = inBattle ? '0 PTS' : '−1 COFFEE';
     el.resultNote.textContent = reason || "Time's up!";
     el.confetti.innerHTML = '';
   }
@@ -357,6 +600,21 @@ function finishRound(success, reason = '') {
   if (roundResolved || (state.phase !== 'playing' && state.phase !== 'intro')) return;
   roundResolved = true;
   state.phase = 'result';
+  if (battle.active && battle.current) {
+    const player = battle.current.player;
+    const ratio = Math.max(0, Math.min(1, playRemaining / playDuration));
+    const pts = success ? 100 + Math.round(ratio * 50) : 0;
+    battle.results[player] = { success, pts, ratio, reason };
+    resultDuration = 1.0;
+    if (success) sound.success(); else sound.fail();
+    resultElapsed = 0;
+    el.playLayer.classList.remove('visible');
+    el.timerFill.classList.remove('low');
+    el.objectiveChip.classList.remove('alert');
+    canvas.style.cursor = 'default';
+    showResult(success, pts, reason, null, 0, player);
+    return;
+  }
   let pts = 0, promoted = null;
   if (success) {
     const prevRankIdx = rankIndexFor(state.jobsDone);
@@ -390,6 +648,15 @@ function finishRound(success, reason = '') {
 }
 
 function afterResult() {
+  if (battle.active) {
+    if (battle.step === 0) {
+      battle.step = 1;
+      showBattleScreen('handoff2');
+    } else {
+      evaluateBattleClash();
+    }
+    return;
+  }
   if (state.lives <= 0) showGameOver();
   else startRound();
 }
@@ -426,11 +693,14 @@ function showGameOver() {
 function goTitle() {
   state.phase = 'title';
   state.paused = false;
+  battle.active = false;
+  battle.current = null;
   current = null; currentMeta = null;
   closeHelp(true);
   el.title.hidden = false; el.gameOver.hidden = true; el.pauseScreen.hidden = true;
   el.introVeil.hidden = true; el.introCard.hidden = true; el.resultFlash.hidden = true; el.helpModal.hidden = true;
   el.playLayer.classList.remove('visible'); el.playLayer.hidden = true;
+  el.battleScreen.hidden = true;
   document.body.dataset.mode = 'title';
   el.pauseBtn.hidden = true;
   el.pauseBtn.setAttribute('aria-label', 'Pause game');
@@ -465,12 +735,18 @@ window.addEventListener('keydown', (e) => {
   if (code === 'KeyH' && state.phase === 'title' && !e.repeat) { e.preventDefault(); openHelp(); return; }
 
   if (state.phase === 'title') {
+    if (code === 'KeyL' && !e.repeat) { e.preventDefault(); startBattle(); return; }
     if ((code === 'Enter' || code === 'Space' || e.key === 'Enter') && !isButtonFocused() && !e.repeat) { e.preventDefault(); startRun(); }
     return;
   }
   if (state.phase === 'gameover') {
     if (code === 'Escape') { e.preventDefault(); goTitle(); return; }
     if ((code === 'Enter' || code === 'Space' || e.key === 'Enter') && !isButtonFocused() && !e.repeat) { e.preventDefault(); startRun(); }
+    return;
+  }
+  if (state.phase === 'battle') {
+    if (code === 'Escape') { e.preventDefault(); goTitle(); return; }
+    if ((code === 'Space' || code === 'Enter') && !e.repeat && !isButtonFocused()) { e.preventDefault(); handleBattleAction(); }
     return;
   }
   if (state.phase === 'result') return;
@@ -538,6 +814,9 @@ canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* ---------- UI bindings ---------- */
 el.startBtn.addEventListener('click', startRun);
+el.battleBtn.addEventListener('click', startBattle);
+el.battleActionBtn.addEventListener('click', handleBattleAction);
+el.battleQuitBtn.addEventListener('click', goTitle);
 el.titleHelpBtn.addEventListener('click', openHelp);
 el.helpBtn.addEventListener('click', openHelp);
 el.helpCloseX.addEventListener('click', () => closeHelp());
@@ -595,9 +874,18 @@ requestAnimationFrame((now) => { lastFrame = now; frame(now); });
 // Small public handle for QA / debugging.
 window.__MISC__ = {
   get state() { return { ...state, phase: state.phase, paused: state.paused, currentId: currentMeta?.id || null, playRemaining, playDuration, introElapsed, introDuration }; },
+  get battle() {
+    return {
+      ...battle, links: [...battle.links], order: [...battle.order],
+      results: battle.results.map((r) => r ? { ...r } : null),
+      currentPlayer: battle.current?.player ?? null
+    };
+  },
   get current() { return current; },
   forceGame(id) { forceNext = id; },
+  forceBattleGame(id) { forceBattleNext = id; },
   startRun, skipIntro, beginPlay, finishRound, startRound, pauseGame, resumeGame, goTitle,
+  startBattle, battleAction: handleBattleAction,
   win() { if (state.phase === 'playing') finishRound(true); },
   lose() { if (state.phase === 'playing') finishRound(false, "Time's up!"); }
 };
