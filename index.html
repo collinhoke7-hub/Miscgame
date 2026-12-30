@@ -72,6 +72,13 @@
     <symbol id="i-close" viewBox="0 0 48 48">
       <path d="M12 12l24 24M36 12L12 36" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
     </symbol>
+    <symbol id="i-link" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 27l6-6"/>
+        <path d="M24 15l5-5a9 9 0 0 1 13 13l-5 5"/>
+        <path d="M24 33l-5 5a9 9 0 0 1-13-13l5-5"/>
+      </g>
+    </symbol>
   </svg>
 
   <div class="bg-decor" aria-hidden="true">
@@ -92,6 +99,12 @@
         <div class="hud-pill hud-lives" id="hudLives" aria-label="Coffee cups remaining"></div>
         <div class="hud-pill hud-score"><span class="hud-label">SCORE</span><strong id="hudScore">0</strong></div>
         <div class="hud-pill hud-best"><span class="hud-label">BEST</span><strong id="hudBest">0</strong></div>
+      </div>
+
+      <div class="hud battle-hud" id="battleHud" aria-label="Link Battle links">
+        <div class="battle-hud-side p1"><span class="battle-hud-name">P1</span><div class="battle-pips" id="bhPips1"></div></div>
+        <span class="battle-hud-mid">FIRST TO 3</span>
+        <div class="battle-hud-side p2"><div class="battle-pips" id="bhPips2"></div><span class="battle-hud-name">P2</span></div>
       </div>
 
       <div class="top-actions">
@@ -130,6 +143,9 @@
               <p class="lede">Six odd jobs. One endless shift. Welcome to Misc. Corp, where the work is random, the clock is ruthless, and the coffee is always lukewarm.</p>
               <div class="title-cta">
                 <button class="btn btn-primary btn-lg" id="startBtn" type="button" aria-label="Start Game">Start Game <span class="btn-arrow">→</span></button>
+                <button class="btn btn-battle" id="battleBtn" type="button" aria-label="Start Link Battle for two players">
+                  <svg class="icon btn-icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-link"/></svg>Link Battle <span class="btn-tag">2P</span>
+                </button>
                 <button class="btn btn-ghost" id="titleHelpBtn" type="button">How to Play</button>
               </div>
               <div class="title-best">PERSONAL BEST <strong id="titleBest">—</strong></div>
@@ -260,6 +276,43 @@
             </div>
           </section>
 
+          <!-- Link Battle handoff / result -->
+          <section class="screen battle-screen" id="battleScreen" aria-labelledby="battleTitle" hidden>
+            <div class="battle-inner">
+              <div class="battle-topline">
+                <span class="section-tag">LINK BATTLE · 2 PLAYERS</span>
+                <div class="battle-scoreboard" aria-live="polite">
+                  <div class="battle-side p1">
+                    <span class="battle-player">P1</span>
+                    <div class="battle-pips" id="battlePips1" aria-label="Player 1 links"></div>
+                  </div>
+                  <span class="battle-vs">VS</span>
+                  <div class="battle-side p2">
+                    <div class="battle-pips" id="battlePips2" aria-label="Player 2 links"></div>
+                    <span class="battle-player">P2</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="battle-main">
+                <div class="battle-icon" id="battleIcon" aria-hidden="true"></div>
+                <h2 class="battle-title" id="battleTitle">LINK BATTLE</h2>
+                <p class="battle-sub" id="battleSub">Two players. One device. First to 3 links wins.</p>
+                <div class="battle-job" id="battleJob"><span id="battleJobNo">CLASH 01</span><strong id="battleJobName">CLIP CATCH</strong></div>
+                <div class="battle-compare" id="battleCompare" hidden>
+                  <div class="battle-row p1" id="battleRow1"><span>PLAYER 1</span><strong id="battleScore1">0</strong><em id="battleMark1"></em></div>
+                  <div class="battle-row p2" id="battleRow2"><span>PLAYER 2</span><strong id="battleScore2">0</strong><em id="battleMark2"></em></div>
+                </div>
+                <div class="battle-actions">
+                  <button class="btn btn-primary btn-lg" id="battleActionBtn" type="button">Player 1 Ready <span class="btn-arrow">→</span></button>
+                  <button class="btn btn-ghost" id="battleQuitBtn" type="button">Main Menu</button>
+                </div>
+              </div>
+
+              <div class="battle-rules" id="battleRules">HIGHER SCORE TAKES THE LINK · FIRST TO 3 LINKS WINS THE SHIFT</div>
+            </div>
+          </section>
+
           <!-- Game over -->
           <section class="screen gameover-screen" id="gameOverScreen" aria-labelledby="goTitle" hidden>
             <div class="go-copy">
@@ -309,6 +362,7 @@
       <span class="section-tag">EMPLOYEE HANDBOOK · PAGE 1</span>
       <h2 id="helpTitle">HOW TO TEMP.</h2>
       <p class="help-lead">Every job starts with a card telling you what to do. Finish it before the timer runs out to keep your streak alive. Miss it and you lose one coffee cup. Lose all three and you're clocked out.</p>
+      <p class="help-battle"><strong>LINK BATTLE · 2P</strong> Share one device and take turns on the same odd job. The higher score claims a link — first to 3 links wins the shift.</p>
       <div class="help-steps">
         <div><strong>1</strong><span><b>Read the card.</b> Each job gives you a one-line instruction. Tap or press Space to skip it.</span></div>
         <div><strong>2</strong><span><b>Do the job.</b> Mouse, keyboard, and touch all work. Follow the green zone, the ringing phone, or the falling clips.</span></div>

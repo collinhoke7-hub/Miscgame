@@ -23,6 +23,14 @@ Open the page and hit **Start Game**. Each job card tells you what to do. Mouse,
 
 Other controls: **P / Esc** pause, **M** mute, **H** how-to-play from the title screen. Your best score and mute preference are saved in `localStorage`.
 
+## Link Battle (2 players)
+
+Hit **Link Battle** on the title screen (or press **L**) for a pass-and-play duel on one device. Both players take on the same odd job back-to-back, with roles alternating each clash. The higher score claims a link; if both players miss or tie, the job is replayed. First to **3 links** wins the shift.
+
+- **P1** goes first on Clash 1, **P2** on Clash 2, and so on.
+- Each turn starts with a ready button and the usual job card; tap or press **Space** to skip the card.
+- **Esc** leaves the battle from the handoff screen; pause/quit works mid-job.
+
 ## Project layout
 
 - `index.html` — screens, HUD, help modal, and inline SVG icon sprite
